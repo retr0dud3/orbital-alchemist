@@ -43,16 +43,16 @@ const CFG = {
 };
 
 // ---------- Global leaderboard (Firebase Realtime Database, optional) ----------
-// Web app config of the `orbital-alchemist` Firebase project (console.firebase.google.com -> Project settings -> Your apps).
+// Web app config of the shared `retrodude-games` Firebase project (web app retrodude-games-web).
 const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyB0GLak7omquGOQHeFkj-FxXhhzCOlnV9A',
-  authDomain: 'orbital-alchemist.firebaseapp.com',
-  databaseURL: 'https://orbital-alchemist-default-rtdb.europe-west1.firebasedatabase.app',
-  projectId: 'orbital-alchemist',
-  appId: '1:1026741758257:web:9b5c29f411764cc877e810'
+  apiKey: 'AIzaSyA8bzihS8lLrt-yB8kilb9Ibdm71yrVCIg',
+  authDomain: 'retrodude-games.firebaseapp.com',
+  databaseURL: 'https://retrodude-games-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'retrodude-games',
+  appId: '1:362610082498:web:ed1254ad7df4e9aa06715b'
 };
 const LEADERBOARD = {
-  node: 'orbitalalchemist', // RTDB node for this game's board
+  node: 'games/orbitalalchemist/scores', // RTDB node for this game's board
   topN: 20,                 // how many entries we load
   maxStored: 100,           // prune beyond the best 100
   enabled: FIREBASE_CONFIG.apiKey !== 'PASTE_API_KEY'
