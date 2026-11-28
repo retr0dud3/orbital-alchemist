@@ -43,14 +43,13 @@ const CFG = {
 };
 
 // ---------- Global leaderboard (Firebase Realtime Database, optional) ----------
-// Paste your own Firebase web config here (console.firebase.google.com -> Project settings -> Web app).
-// To reuse an existing project, keep its config and just change LEADERBOARD.node below.
+// Web app config of the `orbital-alchemist` Firebase project (console.firebase.google.com -> Project settings -> Your apps).
 const FIREBASE_CONFIG = {
-  apiKey: 'PASTE_API_KEY',
-  authDomain: 'PASTE_AUTH_DOMAIN',
-  databaseURL: 'PASTE_DATABASE_URL',
-  projectId: 'PASTE_PROJECT_ID',
-  appId: 'PASTE_APP_ID'
+  apiKey: 'AIzaSyB0GLak7omquGOQHeFkj-FxXhhzCOlnV9A',
+  authDomain: 'orbital-alchemist.firebaseapp.com',
+  databaseURL: 'https://orbital-alchemist-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'orbital-alchemist',
+  appId: '1:1026741758257:web:9b5c29f411764cc877e810'
 };
 const LEADERBOARD = {
   node: 'orbitalalchemist', // RTDB node for this game's board
