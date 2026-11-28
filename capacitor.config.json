@@ -1,0 +1,23 @@
+{
+  "appId": "com.orbitalalchemist.game",
+  "appName": "Orbital Alchemist",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#030409",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#030409",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#030409",
+      "overlaysWebView": true
+    }
+  }
+}
