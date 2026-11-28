@@ -15,7 +15,7 @@ npm run serve    # http://localhost:8080
 Push to `main` — `.github/workflows/pages.yml` deploys `www/` to GitHub Pages automatically (Settings → Pages → Source: GitHub Actions). The game will be at:
 
 ```
-https://<github-user>.github.io/orbitalalchemist/
+https://<github-user>.github.io/orbital-alchemist/
 ```
 
 ## Android / iOS (Capacitor)
@@ -31,7 +31,7 @@ npm run build:ios        # cap sync ios && open Xcode
 `capacitor.config.json` uses `webDir: "www"`, appId `com.orbitalalchemist.game`. To make the app load the live Pages URL instead of the bundled copy, set in `capacitor.config.json`:
 
 ```json
-"server": { "url": "https://<github-user>.github.io/orbitalalchemist/", "cleartext": false }
+"server": { "url": "https://<github-user>.github.io/orbital-alchemist/", "cleartext": false }
 ```
 
 ## Leaderboard
