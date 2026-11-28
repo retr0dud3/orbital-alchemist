@@ -49,8 +49,12 @@ const GFX = {
       const life = 0.4 + Math.random() * 0.5;
       this.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, color, life, max: life, size: 2 + Math.random() * 3 });
     }
+    if (this.particles.length > 500) this.particles.splice(0, this.particles.length - 500); // hard cap against lag
   },
-  ring(x, y, r, color, w) { this.rings.push({ x, y, r, color, w: w || 3, life: 1 }); },
+  ring(x, y, r, color, w) {
+    this.rings.push({ x, y, r, color, w: w || 3, life: 1 });
+    if (this.rings.length > 40) this.rings.splice(0, this.rings.length - 40);
+  },
   bolt(x1, y1, x2, y2, color) {
     const pts = [{ x: x1, y: y1 }];
     const n = 7;
@@ -60,6 +64,7 @@ const GFX = {
     }
     pts.push({ x: x2, y: y2 });
     this.bolts.push({ pts, color, life: 0.14, max: 0.14 });
+    if (this.bolts.length > 60) this.bolts.splice(0, this.bolts.length - 60);
   },
   updateFx(dt) {
     for (const p of this.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.98; p.vy *= 0.98; p.life -= dt; }

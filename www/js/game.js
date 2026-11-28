@@ -5,8 +5,9 @@ const Game = {
   time: 0, wave: 1, waveTime: 0, waveTotal: 1, spawnT: 0, spawnQueue: [],
   score: 0, combo: 0, comboT: 0,
   core: { hp: CFG.core.maxHp },
-  orbs: [], enemies: [], zones: [], texts: [],
+  orbs: [], enemies: [], zones: [], texts: [], pendingOrbs: [],
   queue: [], chosen: {}, drag: null, el: {}, lastCharge: 0,
+  MAX_ORBS: 14, MAX_ENEMIES: 60,
 
   randElem() { return CFG.elementKeys[(Math.random() * CFG.elementKeys.length) | 0]; },
   refillQueue() { while (this.queue.length < 3) this.queue.push(this.randElem()); },
@@ -54,7 +55,7 @@ const Game = {
     this.time = 0; this.wave = 1; this.waveTime = 0; this.spawnT = 0;
     this.score = 0; this.combo = 0; this.comboT = 0;
     this.core.hp = CFG.core.maxHp;
-    this.orbs = []; this.enemies = []; this.zones = []; this.texts = [];
+    this.orbs = []; this.enemies = []; this.zones = []; this.texts = []; this.pendingOrbs = [];
     this.chosen = {}; this.drag = null;
     lbSubmitted = false;
     this.refillQueue();
@@ -83,6 +84,7 @@ const Game = {
   },
 
   spawnOne(type) {
+    if (this.enemies.length >= this.MAX_ENEMIES) return;
     const a = Math.random() * Math.PI * 2, R = 640;
     const x = CFG.core.x + Math.cos(a) * R;
     const y = CFG.core.y + Math.sin(a) * R * 0.9;
@@ -197,7 +199,7 @@ const Game = {
             const a = Math.random() * Math.PI * 2, s = 420 + Math.random() * 200;
             const so = new Orb('fire', o.x, o.y, Math.cos(a) * s, Math.sin(a) * s, 0.5);
             so.r = 7; so.life = so.maxLife = 1.4;
-            this.orbs.push(so);
+            this.pendingOrbs.push(so); // queued — never push into this.orbs mid-loop (cascade bug)
           }
         }
       }
@@ -259,6 +261,13 @@ const Game = {
           this.doReaction(a.elem, b.elem, (a.x + b.x) / 2, (a.y + b.y) / 2);
         }
       }
+
+    // flush queued orbs (from reactions) only after all collision loops, capped
+    if (this.pendingOrbs.length) {
+      const room = this.MAX_ORBS - this.orbs.length;
+      if (room > 0) this.orbs.push(...this.pendingOrbs.slice(0, room));
+      this.pendingOrbs.length = 0;
+    }
 
     this.orbs = this.orbs.filter(o => !o.dead);
     this.enemies = this.enemies.filter(e => !e.dead);
@@ -345,7 +354,7 @@ const Game = {
           const sp = 520;
           const o = new Orb(Math.random() < 0.5 ? 'ice' : 'volt', c.x + Math.cos(an) * rr, c.y + Math.sin(an) * rr, -Math.sin(an) * sp, Math.cos(an) * sp, 0.8);
           o.r = 8;
-          this.orbs.push(o);
+          this.pendingOrbs.push(o); // queued — appended after the collision loops
         }
         break;
       }
