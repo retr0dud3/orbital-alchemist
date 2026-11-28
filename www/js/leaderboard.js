@@ -33,13 +33,13 @@ function lbSubmit(score, wave) {
   if (!LB.enabled || !LB.db) { lbLocalSubmit(score, wave); return; }
   const entry = { name: String(SAVE.name || 'PLAYER').slice(0, 12), wave, score, ts: Date.now() };
   try { LB.db.push(entry); } catch (e) {}
-  // prune: keep only the top maxStored
+  // prune: keep only the top maxStored (read whole node, sort client-side — no .indexOn needed)
   try {
-    LB.db.orderByChild('score').limitToLast(LEADERBOARD.maxStored + 1).once('value', snap => {
-      const keys = [];
-      snap.forEach(c => { keys.push(c.key); return false; });
-      const drop = keys.slice(0, Math.max(0, keys.length - LEADERBOARD.maxStored));
-      drop.forEach(k => { try { LB.db.child(k).remove(); } catch (e) {} });
+    LB.db.once('value', snap => {
+      const all = [];
+      snap.forEach(c => { all.push({ key: c.key, score: (c.val() || {}).score || 0 }); return false; });
+      all.sort((a, b) => b.score - a.score);
+      all.slice(LEADERBOARD.maxStored).forEach(e => { try { LB.db.child(e.key).remove(); } catch (err) {} });
     });
   } catch (e) {}
   lbRefresh();
@@ -53,19 +53,15 @@ function lbRefresh(cb) {
     return;
   }
   try {
-    LB.db.orderByChild('score').limitToLast(LEADERBOARD.topN).once('value', snap => {
+    LB.db.once('value', snap => {
       const arr = [];
       snap.forEach(c => { arr.push(c.val()); return false; });
-      arr.reverse(); // best first
-      LB.entries = arr;
+      arr.sort((a, b) => (b.score || 0) - (a.score || 0)); // best first, client-side
+      LB.entries = arr.slice(0, LEADERBOARD.topN);
       LB.loadedAt = Date.now();
-      try { SAVE.lbCache = arr; persistSave(); } catch (e) {}
-      if (SAVE.best > 0) {
-        LB.db.orderByChild('score').startAt(SAVE.best + 1).once('value', s2 => {
-          LB.rank = (s2.numChildren ? s2.numChildren() : 0) + 1;
-          if (cb) cb();
-        });
-      } else { LB.rank = 0; if (cb) cb(); }
+      try { SAVE.lbCache = LB.entries; persistSave(); } catch (e) {}
+      LB.rank = SAVE.best > 0 ? arr.filter(e => (e.score || 0) > SAVE.best).length + 1 : 0;
+      if (cb) cb();
     });
   } catch (e) { if (cb) cb(); }
 }
