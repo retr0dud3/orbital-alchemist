@@ -29,6 +29,8 @@ const Game = {
       persistSave();
     });
     const cv = GFX.cv;
+    // audio unlock + music starts on the very first touch anywhere (menu included), not only on START
+    document.getElementById('frame').addEventListener('pointerdown', () => { AudioSys.init(); AudioSys.resume(); });
     cv.addEventListener('pointerdown', e => { e.preventDefault(); this.onDown(e); });
     window.addEventListener('pointermove', e => this.onMove(e));
     window.addEventListener('pointerup', e => this.onUp(e));

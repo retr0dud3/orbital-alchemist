@@ -46,7 +46,11 @@ const AudioSys = {
     delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(this.musicBus);
     this.musicDelay = delay;
     this.step = 0;
-    this.nextT = c.currentTime + 0.1;
+    this.nextT = c.currentTime + 0.05;
+    // immediate intro stab so the music is audible right away
+    this.padChord(this.CHORDS[0], c.currentTime + 0.05, 2.2);
+    this.pluck(this.CHORDS[0][2] * 2, c.currentTime + 0.05, 0.5, 0.12);
+    this.bassNote(this.CHORDS[0][0], c.currentTime + 0.05, 0.8);
     this.musicTimer = setInterval(() => this.schedule(), 80);
   },
   schedule() {
@@ -84,8 +88,8 @@ const AudioSys = {
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 640; f.Q.value = 0.6;
     const g = c.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.055, t + Math.min(0.6, dur * 0.3));
-    g.gain.setValueAtTime(0.055, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.075, t + Math.min(0.35, dur * 0.25));
+    g.gain.setValueAtTime(0.075, t + dur * 0.7);
     g.gain.linearRampToValueAtTime(0, t + dur);
     f.connect(g); g.connect(this.musicBus);
     for (const freq of freqs) {
@@ -101,7 +105,7 @@ const AudioSys = {
     const sub = c.createOscillator(); sub.type = 'sine'; sub.frequency.value = freqs[0] / 2;
     const sg = c.createGain();
     sg.gain.setValueAtTime(0, t);
-    sg.gain.linearRampToValueAtTime(0.09, t + 0.3);
+    sg.gain.linearRampToValueAtTime(0.13, t + 0.2);
     sg.gain.linearRampToValueAtTime(0, t + dur);
     sub.connect(sg); sg.connect(this.musicBus);
     sub.start(t); sub.stop(t + dur + 0.05);
